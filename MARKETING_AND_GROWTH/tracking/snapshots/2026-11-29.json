@@ -1,0 +1,19 @@
+{
+  "captured_at_utc": "2026-11-29T13:20:28.373014+00:00",
+  "github": {
+    "forks": 0,
+    "open_issues_and_prs": 0,
+    "stars": 0,
+    "subscribers": 0
+  },
+  "interpretation": "Download events include automation and repeat installs; they are not unique users or adoption proof.",
+  "pypistats_recent_downloads": {
+    "last_day": 5,
+    "last_month": 133,
+    "last_week": 133
+  },
+  "sources": {
+    "github": "https://api.github.com/repos/Shreyas652/strands-lancedb-memory",
+    "pypistats": "https://pypistats.org/api/packages/strands-lancedb-memory/recent"
+  }
+}
