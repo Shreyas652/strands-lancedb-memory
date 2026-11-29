@@ -16,3 +16,7 @@ wheels/
 .ruff_cache/
 data/
 .env
+
+# Local persistent-memory walkthrough
+/demo-memory/
+/.demo-memory.lock
