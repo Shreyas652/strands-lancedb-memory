@@ -37,7 +37,7 @@ These are results from this repository's full-session memory and `gpt-4o-mini-20
 
 The package connects [Strands Agents](https://github.com/strands-agents/harness-sdk) memory to embedded [LanceDB](https://github.com/lancedb/lancedb), with tenant-scoped local storage, explicit ingestion modes, and configurable FTS, vector, or weighted reciprocal rank fusion search. Vector modes require a caller-supplied embedder. Remote `s3://` storage is currently rejected because it has not been validated.
 
-The offline store and Agent integration tests cover `strands-agents>=1.65,<1.68`, `lancedb>=0.41,<0.42`, `pyarrow>=26.0,<27`, and `filelock>=3.20,<5` at the lowest supported versions and the newest releases available on 25 November 2026. The benchmark remains pinned to Strands 1.65.0, LanceDB 0.41.0, PyArrow 26.0.1, and filelock 3.32.7 in `uv.lock`.
+The offline store and Agent integration tests cover `strands-agents>=1.65,<1.70`, `lancedb>=0.41,<0.43`, `pyarrow>=26.0,<27`, and `filelock>=3.20,<5` at the lowest supported versions and the newest releases available on 2 December 2026. The benchmark remains pinned to Strands 1.65.0, LanceDB 0.41.0, PyArrow 26.0.1, and filelock 3.32.7 in `uv.lock`.
 
 ## Install and try it
 
