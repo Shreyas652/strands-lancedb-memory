@@ -1,6 +1,6 @@
 [project]
 name = "strands-lancedb-memory"
-version = "0.1.0"
+version = "0.1.1"
 description = "Embedded, tenant-scoped LanceDB memory store for Strands Agents"
 readme = "README.md"
 requires-python = ">=3.11, <3.14"
@@ -19,9 +19,9 @@ classifiers = [
 ]
 dependencies = [
     "filelock>=3.20,<5",
-    "lancedb>=0.41,<0.42",
+    "lancedb>=0.41,<0.43",
     "pyarrow>=26.0,<27",
-    "strands-agents>=1.65,<1.68",
+    "strands-agents>=1.65,<1.70",
 ]
 
 [project.urls]

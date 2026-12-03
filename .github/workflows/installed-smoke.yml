@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       index:
-        description: Package index containing version 0.1.0
+        description: Package index containing the version in pyproject.toml
         required: true
         type: choice
         options: [testpypi, pypi]
@@ -39,10 +39,11 @@ jobs:
         env:
           PACKAGE_INDEX: ${{ inputs.index }}
         run: |
+          VERSION="$("$SMOKE_PY" -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")"
           if [[ "$PACKAGE_INDEX" == "testpypi" ]]; then
-            "$SMOKE_PY" -m pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ 'strands-lancedb-memory==0.1.0'
+            "$SMOKE_PY" -m pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ "strands-lancedb-memory==$VERSION"
           else
-            "$SMOKE_PY" -m pip install --index-url https://pypi.org/simple/ 'strands-lancedb-memory==0.1.0'
+            "$SMOKE_PY" -m pip install --index-url https://pypi.org/simple/ "strands-lancedb-memory==$VERSION"
           fi
       - name: Exercise the installed wheel and offline Agent example
         shell: bash
