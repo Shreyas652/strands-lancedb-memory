@@ -35,18 +35,18 @@ jobs:
       fail-fast: false
       matrix:
         python-version: ['3.11', '3.13']
-        profile: [minimum, newest-2026-11-25]
+        profile: [minimum, newest-2026-12-02]
         include:
           - profile: minimum
             strands: '1.65.0'
             lancedb: '0.41.0'
             pyarrow: '26.0.0'
             filelock: '3.20.0'
-          - profile: newest-2026-11-25
-            strands: '1.67.0'
-            lancedb: '0.41.0'
+          - profile: newest-2026-12-02
+            strands: '1.69.0'
+            lancedb: '0.42.1'
             pyarrow: '26.0.1'
-            filelock: '4.3.1'
+            filelock: '4.3.2'
     name: compat (${{ matrix.profile }}, Python ${{ matrix.python-version }})
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

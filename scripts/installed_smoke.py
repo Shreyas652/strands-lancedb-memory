@@ -6,6 +6,7 @@ import asyncio
 import inspect
 import sys
 import tempfile
+import tomllib
 from importlib.metadata import version
 from pathlib import Path
 
@@ -13,8 +14,15 @@ from strands_lancedb_memory import LanceDBMemoryStore
 
 
 def main() -> None:
-    if version("strands-lancedb-memory") != "0.1.0":
-        raise RuntimeError("installed package version is not 0.1.0")
+    pyproject = Path(__file__).resolve().parents[1] / "pyproject.toml"
+    expected = tomllib.loads(pyproject.read_text(encoding="utf-8"))["project"][
+        "version"
+    ]
+    installed = version("strands-lancedb-memory")
+    if installed != expected:
+        raise RuntimeError(
+            f"installed package version is {installed}, expected {expected}"
+        )
     module_path = Path(inspect.getfile(LanceDBMemoryStore)).resolve()
     if not module_path.is_relative_to(Path(sys.prefix).resolve()):
         raise RuntimeError(
