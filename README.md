@@ -44,7 +44,7 @@ The offline store and Agent integration tests cover `strands-agents>=1.65,<1.70`
 Requires Python 3.11–3.13. Install the [published package](https://pypi.org/project/strands-lancedb-memory/) in a virtual environment:
 
 ```sh
-python -m pip install strands-lancedb-memory==0.1.0
+python -m pip install strands-lancedb-memory
 ```
 
 This example saves one fact and searches it from the same process. It uses only local storage; no model key is needed.
