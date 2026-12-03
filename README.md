@@ -1,5 +1,9 @@
 # strands-lancedb-memory
 
+**Persistent local memory for Python Strands Agents, backed by embedded LanceDB.** Store facts and conversation turns per tenant, then recall them in a later Agent session without running a database server. Full-text search needs no embedding model; vector and weighted hybrid search accept a caller-supplied embedder.
+
+[Install](#install-and-try-it) · [Two-session demo](#two-session-agent-demo) · [Architecture](#architecture) · [Benchmark protocol](docs/EXPERIMENTS.md) · [New offline validation](docs/VALIDATION.md) · [Limitations](docs/LIMITATIONS.md)
+
 **Status: implemented and benchmarked.** On the 400 held-out LongMemEval-S questions, the frozen LanceDB FTS configuration answered 201 correctly with a pinned GPT-4o judge, versus 186 for Strands' FileMemoryStore and 27 without memory. The 100-question development split selected this configuration before the held-out evaluation. The 255/500 combined total below is descriptive because it includes those 100 development questions.
 
 | Metric | Value | JSON source |
@@ -35,13 +39,15 @@ The package connects [Strands Agents](https://github.com/strands-agents/harness-
 
 The offline store and Agent integration tests cover `strands-agents>=1.65,<1.70`, `lancedb>=0.41,<0.43`, `pyarrow>=26.0,<27`, and `filelock>=3.20,<5` at the lowest supported versions and the newest releases available on 2 December 2026. The benchmark remains pinned to Strands 1.65.0, LanceDB 0.41.0, PyArrow 26.0.1, and filelock 3.32.7 in `uv.lock`.
 
-## Local quickstart
+## Install and try it
 
-Install from [PyPI](https://pypi.org/project/strands-lancedb-memory/):
+Requires Python 3.11–3.13. Install the [published package](https://pypi.org/project/strands-lancedb-memory/) in a virtual environment:
 
-```bash
-pip install strands-lancedb-memory
+```sh
+python -m pip install strands-lancedb-memory
 ```
+
+This example saves one fact and searches it from the same process. It uses only local storage; no model key is needed.
 
 ```python
 import asyncio
@@ -57,9 +63,37 @@ async def main():
 asyncio.run(main())
 ```
 
+The `uri` directory persists after this script exits. Keep that directory to reuse the memory; choose a different `tenant_id` for each authenticated user. The package does **not** authenticate users or encrypt the database directory for you.
+
+## Two-session Agent demo
+
+From a checkout of this repository, run these as **two separate commands**. The second command starts a new process, reopens the same LanceDB directory, and verifies that a Strands Agent's model prompt contains the saved memory:
+
+```sh
+uv sync --locked
+uv run python examples/persistent_sessions.py seed --db ./demo-memory --tenant demo-user --fact "The user prefers green tea."
+uv run python examples/persistent_sessions.py recall --db ./demo-memory --tenant demo-user --query "What does the user prefer to drink?"
+```
+
+The demo uses an offline model stub so it makes no paid model call. It proves persistence, tenant-scoped retrieval, and Strands prompt injection; it does not grade generated answers. Delete `./demo-memory` when you no longer need the demo data.
+
 Pass this store to `strands.memory.MemoryManager(stores=[store])` to enable Agent search and injection. Set `ingestion="raw"` with a stable `agent_run_id` to persist raw turns, or `ingestion="facts"` to use Strands' model extractor. In raw mode, create **one store instance and a distinct run ID per Agent**; Strands resets its sequence numbers for each Agent. Reuse an ID only to replay that same Agent run. For retries interleaved with later fact updates, pass a stable `metadata.idempotency_key`. Fact extraction may call the configured model and is not exercised by the offline test suite.
 
 The runnable [offline Agent example](https://github.com/Shreyas652/strands-lancedb-memory/blob/main/examples/local_agent.py) uses a stub model and a temporary local directory. It tests integration without a cloud account; replace the stub with your configured Strands model for real answers.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    App[Application: authenticate user] -->|stable tenant ID| Agent[Strands Agent]
+    Agent --> Manager[MemoryManager: recall and injection]
+    Manager --> Store[LanceDBMemoryStore: tenant filter and retrieval]
+    Store --> DB[(Local LanceDB directory)]
+    Embedder[Optional caller embedder] -->|vector or hybrid mode| Store
+    Store -->|explicit writes or configured ingestion| DB
+```
+
+The application owns identity, access control, disk permissions, backups, and retention. The store applies the configured tenant filter to its queries; a caller that can construct a store with another tenant ID or read the database files is outside that isolation boundary. See [design](docs/DESIGN.md) and [limitations](docs/LIMITATIONS.md).
 
 ## Configuration
 
